@@ -19,6 +19,7 @@ const config = {
     .split(',')
     .map((email) => email.trim().toLowerCase())
     .filter(Boolean),
+  ownerBootstrapCode: process.env.OWNER_BOOTSTRAP_CODE || '',
   cookieSecure: process.env.COOKIE_SECURE === 'true' || isProduction,
   get databaseConfigured() {
     return Boolean(this.supabaseUrl && this.serviceKey && this.anonKey);

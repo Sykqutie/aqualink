@@ -1,9 +1,17 @@
 'use strict';
 
+const crypto = require('crypto');
 const db = require('./db');
 const config = require('../../config/env');
 const { ApiError } = require('../utils/response');
 const { ROLES } = require('../utils/constants');
+
+function matchesSecret(expected, provided) {
+  if (!expected || !provided) return false;
+  const a = Buffer.from(String(expected));
+  const b = Buffer.from(String(provided));
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 
 async function getProfile(userId) {
   const supabase = db.requireAdmin();
@@ -92,6 +100,51 @@ async function registerCustomer({ fullName, email, phone, password, address }) {
   return signIn(email, password);
 }
 
+// One-time owner bootstrap. The browser never decides the role: registration is
+// only accepted with a server-side code or an explicitly allowed email, and only
+// while no active owner exists.
+async function registerOwner({ fullName, email, phone, password, bootstrapCode }) {
+  const normalizedEmail = String(email).trim().toLowerCase();
+  const allowedByEmail = config.ownerEmails.includes(normalizedEmail);
+  const allowedByCode = matchesSecret(config.ownerBootstrapCode, bootstrapCode);
+  if (!allowedByEmail && !allowedByCode) {
+    throw new ApiError(403, 'Owner registration is not enabled. Ask the administrator for the bootstrap code.');
+  }
+
+  const supabase = db.requireAdmin();
+  const { data: owners, error: ownerError } = await supabase
+    .from('profiles').select('id').eq('role', 'owner').eq('is_active', true).limit(1);
+  if (ownerError) throw db.dbError(ownerError, 500);
+  if (owners && owners.length) {
+    throw new ApiError(403, 'An owner account already exists. Sign in instead.');
+  }
+
+  const { data, error } = await supabase.auth.admin.createUser({
+    email: normalizedEmail,
+    password,
+    email_confirm: true,
+    user_metadata: { role: 'owner', full_name: fullName, phone }
+  });
+  if (error) throw db.dbError(error, 400);
+  const userId = data.user.id;
+
+  // Upsert so the owner role is correct even if the handle_new_user trigger is absent.
+  const { error: profileError } = await supabase.from('profiles').upsert({
+    id: userId,
+    email: normalizedEmail,
+    full_name: fullName,
+    phone: phone || null,
+    role: 'owner',
+    is_active: true
+  }, { onConflict: 'id' });
+  if (profileError) {
+    await supabase.auth.admin.deleteUser(userId);
+    throw db.dbError(profileError, 400);
+  }
+
+  return signIn(normalizedEmail, password);
+}
+
 async function createRiderAccount({ fullName, email, phone, password }) {
   const supabase = db.requireAdmin();
   const { data, error } = await supabase.auth.admin.createUser({
@@ -131,6 +184,7 @@ module.exports = {
   signIn,
   refreshSession,
   registerCustomer,
+  registerOwner,
   createRiderAccount,
   signOut
 };

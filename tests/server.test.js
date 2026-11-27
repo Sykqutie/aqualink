@@ -21,7 +21,7 @@ test('static portal and role pages are served', async () => {
   assert.equal(portal.status, 200);
   assert.match(await portal.text(), /AquaLink/);
 
-  for (const page of ['customer/login.html', 'customer/register.html', 'rider/login.html', 'owner/login.html', 'owner/dashboard.html']) {
+  for (const page of ['customer/login.html', 'customer/register.html', 'rider/login.html', 'owner/login.html', 'owner/register.html', 'owner/dashboard.html']) {
     const response = await fetch(`${base}/${page}`);
     assert.equal(response.status, 200, `${page} should be served`);
   }
@@ -46,6 +46,22 @@ test('invalid login input is rejected by validation', async () => {
   const body = await response.json();
   assert.equal(body.success, false);
   assert.ok(body.error.details.length >= 2);
+});
+
+test('owner registration requires a server-side bootstrap credential', async () => {
+  const response = await fetch(`${base}/api/auth/register-owner`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fullName: 'Test Owner', email: `owner-${Date.now()}@example.com`,
+      phone: '09171234567', address: '123 Water Street',
+      password: 'StrongPass123!'
+    })
+  });
+  assert.equal(response.status, 403);
+  const body = await response.json();
+  assert.equal(body.success, false);
+  assert.match(body.error.message, /not enabled|already exists/);
 });
 
 test('unknown API routes return JSON 404', async () => {

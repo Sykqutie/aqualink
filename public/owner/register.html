@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AquaLink water refilling station management system">
+  <title>Create Owner Account | AquaLink</title>
+  <link rel="icon" href="/assets/logo/aqualink-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/global.css">
+</head>
+<body>
+  <div class="auth-page">
+  <div class="auth-card" style="width:min(560px,100%)">
+    <div class="auth-brand"><div class="mark">💧</div><div><h1>AquaLink</h1><p>Owner account setup</p></div></div>
+    <h2 style="margin:0 0 6px">Create the owner account</h2>
+    <p class="muted small mb-2">Only the first owner can be created here. You need the bootstrap code set by the administrator.</p>
+    <form id="owner-register-form" novalidate>
+      <div class="form-grid">
+        <label class="field full">Full name<input name="fullName" required minlength="2" maxlength="120" autocomplete="name"></label>
+        <label class="field">Email address<input name="email" type="email" required autocomplete="email"></label>
+        <label class="field">Contact number<input name="phone" required pattern="[0-9+\-\s()]{7,20}" autocomplete="tel"></label>
+        <label class="field full">Business address<textarea name="address" required minlength="5" maxlength="300"></textarea></label>
+        <label class="field full">Owner bootstrap code<input name="bootstrapCode" required minlength="4" maxlength="200" autocomplete="off" placeholder="Ask the administrator"></label>
+        <label class="field">Password<input name="password" type="password" required minlength="8" autocomplete="new-password"></label>
+        <label class="field">Confirm password<input name="confirmPassword" type="password" required minlength="8" autocomplete="new-password"></label>
+      </div>
+      <div class="field-error" id="owner-register-error"></div>
+      <button class="btn primary block mt-2" type="submit">Create owner account</button>
+    </form>
+    <div class="auth-switch">Already have an account? <a href="/owner/login.html">Sign in</a></div>
+    <div class="auth-switch"><a href="/index.html">← Back to portal</a></div>
+  </div>
+</div>
+  <script src="/js/shared/api.js"></script>
+  <script src="/js/shared/ui.js"></script>
+  <script src="/js/shared/app.js"></script>
+  <script src="/js/owner/register.js"></script>
+</body>
+</html>

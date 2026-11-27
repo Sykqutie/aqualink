@@ -18,6 +18,7 @@ const authLimiter = rateLimit({
 });
 
 router.post('/register', authLimiter, rules.register, validate, asyncHandler(controller.register));
+router.post('/register-owner', authLimiter, rules.registerOwner, validate, asyncHandler(controller.registerOwner));
 router.post('/login', authLimiter, rules.login, validate, asyncHandler(controller.login));
 router.post('/logout', requireAuth, asyncHandler(controller.logout));
 router.get('/me', requireAuth, asyncHandler(controller.me));

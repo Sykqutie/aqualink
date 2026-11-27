@@ -15,13 +15,19 @@ const uuid = (field) => body(field).isUUID().withMessage('Invalid identifier.');
 const positiveNumber = (field) => body(field).isFloat({ gt: 0 }).withMessage('Must be greater than zero.');
 const nonNegativeInt = (field) => body(field).isInt({ min: 0 }).withMessage('Must be zero or more.');
 
+const registerFields = [
+  body('fullName').trim().isLength({ min: 2, max: 120 }).withMessage('Name must be 2-120 characters.'),
+  email(),
+  body('phone').trim().matches(/^[0-9+\-\s()]{7,20}$/).withMessage('Enter a valid contact number.'),
+  body('password').isLength({ min: 8, max: 72 }).withMessage('Password must be at least 8 characters.'),
+  body('address').trim().isLength({ min: 5, max: 300 }).withMessage('Enter a complete delivery address.')
+];
+
 const rules = {
-  register: [
-    body('fullName').trim().isLength({ min: 2, max: 120 }).withMessage('Name must be 2-120 characters.'),
-    email(),
-    body('phone').trim().matches(/^[0-9+\-\s()]{7,20}$/).withMessage('Enter a valid contact number.'),
-    body('password').isLength({ min: 8, max: 72 }).withMessage('Password must be at least 8 characters.'),
-    body('address').trim().isLength({ min: 5, max: 300 }).withMessage('Enter a complete delivery address.')
+  register: registerFields,
+  registerOwner: [
+    ...registerFields,
+    body('bootstrapCode').optional().trim().isLength({ max: 200 }).withMessage('Invalid bootstrap code.')
   ],
   login: [email(), body('password').notEmpty().withMessage('Password is required.')],
   updateProfile: [

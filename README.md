@@ -79,7 +79,8 @@ AquaLink/
 │   ├── migrations/
 │   │   ├── 001_row_level_security.sql
 │   │   ├── 002_transaction_functions.sql
-│   │   └── 003_reporting_views.sql
+│   │   ├── 003_reporting_views.sql
+│   │   └── 004_grants.sql
 │   ├── seed.sql                 # Optional sample products and settings
 │   └── tests/
 │       ├── local-auth-shim.sql  # Local-only stand-in for Supabase auth objects
@@ -141,7 +142,8 @@ In the Supabase SQL Editor, run these files **in this exact order**:
 2. `supabase/migrations/001_row_level_security.sql`
 3. `supabase/migrations/002_transaction_functions.sql`
 4. `supabase/migrations/003_reporting_views.sql`
-5. `supabase/seed.sql` (optional; sample products, settings, and starting stock)
+5. `supabase/migrations/004_grants.sql` (required if tables were created before this script existed; safe to rerun)
+6. `supabase/seed.sql` (optional; sample products, settings, and starting stock)
 
 Do **not** run `supabase/tests/local-auth-shim.sql` in Supabase — it is only for local Docker testing.
 
@@ -159,7 +161,8 @@ Fill in from **Supabase → Project Settings → API**:
 | `SUPABASE_ANON_KEY` | Publishable/anon key; used server-side to verify user tokens |
 | `SUPABASE_SERVICE_ROLE_KEY` | **Server-only** admin key for business operations |
 | `PORT` | Local port (default `3000`) |
-| `OWNER_EMAILS` | Comma-separated emails promoted to owner on first login; clear after bootstrap |
+| `OWNER_EMAILS` | Comma-separated emails allowed to use owner sign-up; clear after bootstrap |
+| `OWNER_BOOTSTRAP_CODE` | Server-side code required by `/owner/register.html`; clear after first owner |
 | `NODE_ENV` | `development` locally, `production` on Vercel |
 | `COOKIE_SECURE` | `true` on HTTPS deployments (automatic in production) |
 
@@ -167,9 +170,11 @@ Fill in from **Supabase → Project Settings → API**:
 
 ### 6.4 Create development accounts
 
-Option A — register a customer through `/customer/register.html`, then promote the owner via `OWNER_EMAILS` and log in once.
+Option A — use the **owner sign-up page** at http://localhost:3000/owner/register.html (linked from the owner login). It only works while **no owner exists yet**, and requires either the email listed in `OWNER_EMAILS` or the `OWNER_BOOTSTRAP_CODE` from `.env`. After it succeeds, clear both values from `.env` and restart the server.
 
-Option B — create all three placeholder accounts at once:
+Option B — register a customer through `/customer/register.html`, then promote the owner via `OWNER_EMAILS` and log in once.
+
+Option C — create all three placeholder accounts at once:
 
 ```bash
 npm run seed:accounts
@@ -234,7 +239,7 @@ Row Level Security is enabled on every business table (`001_row_level_security.s
 - Riders can update status and COD **only** for deliveries assigned to them; the database RPC re-checks this independently of the controller.
 - Stock is deducted only on approval and released only once on rejection/cancellation; COD is idempotent via a unique `order_id` constraint plus an explicit pre-check.
 - Prices are always read from `products`; client-supplied prices are ignored.
-- `OWNER_EMAILS` bootstraps an owner from a verified email and is intended to be cleared after first login.
+- Owner self-registration is guarded server-side: it requires `OWNER_EMAILS` or `OWNER_BOOTSTRAP_CODE`, and only works while no active owner exists. Clear both values after the first owner is created.
 
 ---
 
@@ -315,6 +320,7 @@ docker exec aqualink-sql-test2 psql -U postgres -d aqualink -v ON_ERROR_STOP=1 \
   -f /sql/migrations/001_row_level_security.sql \
   -f /sql/migrations/002_transaction_functions.sql \
   -f /sql/migrations/003_reporting_views.sql \
+  -f /sql/migrations/004_grants.sql \
   -f /sql/tests/rpc-integration.sql
 ```
 
@@ -338,8 +344,9 @@ After starting the app, log in as each role and verify: placing an order, owner 
 | Symptom | Fix |
 | --- | --- |
 | API returns `503` | `.env` missing or incomplete; verify all three Supabase variables and restart |
+| API says `permission denied for table ...` | Run `supabase/migrations/004_grants.sql` in the SQL Editor |
 | Login says "No profile found" | The `handle_new_user` trigger from `schema.sql` did not run; check `profiles` |
-| "Only an owner can perform this action" | Add the email to `OWNER_EMAILS`, log in once, then clear the variable |
+| "Only an owner can perform this action" | Create the first owner at `/owner/register.html` with `OWNER_BOOTSTRAP_CODE`, or add the email to `OWNER_EMAILS`, then clear both values |
 | "Insufficient stock to approve" | Restock the product from Owner → Inventory; approval deducts stock, order creation does not |
 | "You can only update deliveries assigned to you" | Rider must be assigned by the owner first; verify `deliveries.rider_id` |
 | Generated page changes disappear | Edit `scripts/page-defs/*`, then run `npm run generate:pages` |

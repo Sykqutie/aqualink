@@ -379,3 +379,17 @@ create index if not exists idx_notifications_user on public.notifications(user_i
 create index if not exists idx_notifications_role on public.notifications(role, created_at desc);
 create index if not exists idx_inventory_movements_product on public.inventory_movements(product_id, created_at desc);
 create index if not exists idx_products_available on public.products(is_available, is_archived);
+
+-- ---------------------------------------------------------------------------
+-- Supabase API role grants. RLS still limits anon/authenticated access;
+-- service_role is used only by the server and bypasses RLS by design.
+-- ---------------------------------------------------------------------------
+grant usage on schema public to anon, authenticated, service_role;
+grant select on all tables in schema public to anon;
+grant select, insert, update, delete on all tables in schema public to authenticated, service_role;
+grant usage, select on all sequences in schema public to authenticated, service_role;
+grant execute on all functions in schema public to authenticated, service_role;
+
+alter default privileges in schema public grant select on tables to anon;
+alter default privileges in schema public grant select, insert, update, delete on tables to authenticated, service_role;
+alter default privileges in schema public grant usage, select on sequences to authenticated, service_role;

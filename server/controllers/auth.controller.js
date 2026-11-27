@@ -30,6 +30,19 @@ async function register(req, res) {
   return ok(res, { user: result.user }, 201);
 }
 
+async function registerOwner(req, res) {
+  const { fullName, email, phone, password, bootstrapCode } = req.body;
+  const result = await authService.registerOwner({
+    fullName: String(fullName).trim(),
+    email: String(email).trim().toLowerCase(),
+    phone: String(phone).trim(),
+    password,
+    bootstrapCode: bootstrapCode ? String(bootstrapCode).trim() : undefined
+  });
+  setSessionCookies(res, result.session);
+  return ok(res, { user: result.user }, 201);
+}
+
 async function logout(req, res) {
   try {
     await authService.signOut(req.cookies && req.cookies.al_access);
@@ -86,4 +99,4 @@ async function changePassword(req, res) {
   return ok(res, { updated: true });
 }
 
-module.exports = { me, login, register, logout, getProfile, updateProfile, changePassword, requireAuth };
+module.exports = { me, login, register, registerOwner, logout, getProfile, updateProfile, changePassword, requireAuth };
