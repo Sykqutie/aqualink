@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AquaLink | Water Refilling Station System</title>
+  <link rel="icon" href="/assets/logo/aqualink-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/global.css">
+  <style>
+    .portal { min-height: 100vh; display: grid; align-content: center; gap: 28px; padding: 32px 18px; background: linear-gradient(150deg, #0369a1, #0284c7 52%, #0d9488); color: #fff; }
+    .portal-inner { max-width: 1040px; width: 100%; margin: auto; }
+    .portal h1 { margin: 12px 0 8px; font-size: clamp(30px, 5vw, 46px); letter-spacing: -1px; }
+    .portal p.lead { max-width: 700px; font-size: 17px; opacity: .9; }
+    .role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .role-card { background: #fff; color: var(--text); border-radius: 18px; padding: 24px; display: grid; gap: 10px; box-shadow: 0 20px 50px rgba(0,0,0,.16); }
+    .role-card .icon { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 24px; background: var(--primary-light); }
+    .role-card h2 { margin: 0; font-size: 20px; }
+    .role-card ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
+    .portal footer { text-align: center; font-size: 13px; opacity: .8; }
+    @media (max-width: 760px) { .role-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="portal">
+    <div class="portal-inner">
+      <div class="brand" style="color:#fff"><span class="mark">💧</span><span>AquaLink</span></div>
+      <h1>Water refilling, orders and deliveries — connected.</h1>
+      <p class="lead">An integrated management system for water refilling stations. Choose your portal to continue.</p>
+      <div class="role-grid">
+        <div class="role-card">
+          <div class="icon">🧑‍💼</div>
+          <h2>Customer</h2>
+          <ul><li>Order water products</li><li>Rush or schedule delivery</li><li>Track every status</li><li>Rate and give feedback</li></ul>
+          <a class="btn primary block" href="/customer/index.html">Customer Portal</a>
+        </div>
+        <div class="role-card">
+          <div class="icon">🚲</div>
+          <h2>Rider</h2>
+          <ul><li>View assigned deliveries</li><li>Update delivery progress</li><li>Record COD collections</li><li>Review delivery history</li></ul>
+          <a class="btn teal block" href="/rider/login.html">Rider Portal</a>
+        </div>
+        <div class="role-card">
+          <div class="icon">📊</div>
+          <h2>Owner</h2>
+          <ul><li>Live business dashboard</li><li>Orders, inventory and sales</li><li>Riders and expenses</li><li>Reports and feedback</li></ul>
+          <a class="btn primary block" href="/owner/login.html">Owner Portal</a>
+        </div>
+      </div>
+    </div>
+    <footer>AquaLink Capstone Project · Secure role-based access · Powered by Supabase</footer>
+  </div>
+</body>
+</html>

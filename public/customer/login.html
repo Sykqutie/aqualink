@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AquaLink water refilling station management system">
+  <title>Customer Sign In | AquaLink</title>
+  <link rel="icon" href="/assets/logo/aqualink-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/global.css">
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-brand"><div class="mark">💧</div><div><h1>AquaLink</h1><p>Customer portal</p></div></div>
+      <h2 style="margin:0 0 6px">Welcome back</h2>
+      <p class="muted small mb-2">Use your customer account to continue.</p>
+      <form id="login-form" novalidate>
+        <div class="stack">
+          <label class="field">Email address<input name="email" type="email" autocomplete="username" required placeholder="you@example.com"></label>
+          <label class="field">Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your password"></label>
+          <div class="field-error" id="login-error"></div>
+          <button class="btn primary block" type="submit">Sign in</button>
+        </div>
+      </form>
+      <div class="role-switch">
+        <a href="/customer/login.html" class="active">Customer</a>
+        <a href="/rider/login.html" class="">Rider</a>
+        <a href="/owner/login.html" class="">Owner</a>
+      </div>
+      <div class="auth-switch">New here? <a href="/customer/register.html">Create a customer account</a></div>
+      <div class="auth-switch"><a href="/index.html">← Back to portal</a></div>
+    </div>
+  </div>
+  <script src="/js/shared/api.js"></script>
+  <script src="/js/shared/ui.js"></script>
+  <script src="/js/shared/app.js"></script>
+  <script src="/js/customer/login.js"></script>
+</body>
+</html>
